@@ -222,6 +222,14 @@ export async function runPR(
         name: pom.artifactId!,
         version: pom.version!
       }
+      // These end up in the PR comment, don't allow anything that could be markup
+      if (
+        ![artifact.group, artifact.name, artifact.version].every(value =>
+          /^[\w.+-]+$/.test(value)
+        )
+      ) {
+        throw new Error(`Invalid coordinates in ${file.name}`)
+      }
       artifacts.push(artifact)
 
       const packageName = getPackageName(prNumber, artifact)

@@ -56105,6 +56105,9 @@ async function runPR(octo, pr, headSha, runId) {
         name: pom.artifactId,
         version: pom.version
       };
+      if (![artifact.group, artifact.name, artifact.version].every((value) => /^[\w.+-]+$/.test(value))) {
+        throw new Error(`Invalid coordinates in ${file.name}`);
+      }
       artifacts.push(artifact);
       const packageName = getPackageName(prNumber, artifact);
       const alreadyPublished = await octo.rest.packages.getAllPackageVersionsForPackageOwnedByOrg({
