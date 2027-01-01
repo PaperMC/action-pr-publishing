@@ -1,7 +1,7 @@
 {
   "name": "action-pr-publishing",
   "description": "PR maven publishing through GitHub Actions",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "author": "",
   "private": true,
   "type": "module",
@@ -25,14 +25,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "bundle": "npm run format:write && npm run package",
+    "bundle": "bun run format:write && bun run package",
     "ci-test": "jest",
-    "format:write": "prettier --write **/*.ts",
-    "format:check": "prettier --check **/*.ts",
-    "lint": "npx eslint . -c ./.github/linters/.eslintrc.yml",
-    "package": "ncc build src/index.ts --license licenses.txt && node scripts/patch-esm-require.mjs",
-    "package:watch": "npm run package -- --watch",
-    "all": "npm run format:write && npm run lint && npm run test && npm run package"
+    "format:write": "bunx prettier --write \"**/*.ts\"",
+    "format:check": "bunx prettier --check \"**/*.ts\"",
+    "lint": "bunx eslint . -c ./.github/linters/.eslintrc.yml",
+    "package": "bun scripts/build.mjs",
+    "package:watch": "bun build src/index.ts --target=node --format=esm --outfile=dist/index.js --watch",
+    "all": "bun run format:write && bun run lint && bun run test && bun run package"
   },
   "license": "MIT",
   "jest": {
@@ -67,29 +67,28 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "axios": "^1.18.1",
+    "axios": "^1.23.0",
     "axios-retry": "^4.5.0",
-    "fast-xml-parser": "^5.10.1",
-    "jszip": "^3.10.1"
+    "fast-xml-parser": "^5.12.2",
+    "jszip": "^3.10.2"
   },
   "devDependencies": {
-    "@types/async": "^3.2.25",
+    "@types/async": "^3.2.26",
     "@types/jest": "^29.5.14",
-    "@types/node": "^24.10.1",
-    "@typescript-eslint/eslint-plugin": "^8.20.0",
-    "@typescript-eslint/parser": "^8.20.0",
-    "@vercel/ncc": "^0.44.1",
+    "@types/node": "^24.19.5",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
     "async": "^3.2.6",
     "eslint": "^8.57.1",
     "eslint-plugin-github": "^4.10.2",
-    "eslint-plugin-jest": "^28.10.0",
-    "eslint-plugin-jsonc": "^2.18.2",
-    "eslint-plugin-prettier": "^5.2.1",
+    "eslint-plugin-jest": "^28.14.0",
+    "eslint-plugin-jsonc": "^2.21.1",
+    "eslint-plugin-prettier": "^5.5.7",
     "jest": "^29.7.0",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^4.4.0",
     "make-coverage-badge": "^1.2.0",
-    "prettier": "^3.4.2",
-    "ts-jest": "^29.2.5",
-    "typescript": "^5.7.3"
+    "prettier": "^3.10.3",
+    "ts-jest": "^29.4.16",
+    "typescript": "^5.9.3"
   }
 }
