@@ -55,17 +55,20 @@ export async function runFromWorkflow(): Promise<void> {
     return
   }
 
-  await runPR(
-    octo,
-    await octo.rest.pulls
-      .get({
-        ...context.repo,
-        pull_number: linked
-      })
-      .then(d => d.data),
-    workflow_run.head_sha,
-    workflow_run.id
-  )
+  const pr = await octo.rest.pulls
+    .get({
+      ...context.repo,
+      pull_number: linked
+    })
+    .then(d => d.data)
+
+  // The uploading workflow is controlled by the PR, so its own label check can't be trusted
+  if (!pr.labels.some(label => label.name == 'publish-pr')) {
+    console.log(`PR #${linked} is not labelled publish-pr, aborting`)
+    return
+  }
+
+  await runPR(octo, pr, workflow_run.head_sha, workflow_run.id)
 }
 
 async function getLinkedPR(
@@ -581,16 +584,12 @@ function getPackageName(prNumber: number, artifact: PublishedArtifact) {
 }
 
 function isValidArtifactPath(name: string): boolean {
-  if (
-    !name ||
-    name.startsWith('/') ||
-    name.includes('\\') ||
-    name.includes('\0') ||
-    /^[A-Za-z]:/.test(name)
-  ) {
-    return false
-  }
-  return !name.split('/').includes('..')
+  // Only allow characters that URL parsing leaves alone
+  return (
+    /^[\w.+/-]+$/.test(name) &&
+    !name.startsWith('/') &&
+    !name.split('/').includes('..')
+  )
 }
 
 async function attemptToFindMDK(

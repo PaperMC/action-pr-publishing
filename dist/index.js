@@ -54623,56 +54623,56 @@ module.exports = __nccwpck_require__(9023).deprecate;
 /***/ 2613:
 /***/ ((module) => {
 
-module.exports = require("assert");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("assert");
 
 /***/ }),
 
 /***/ 181:
 /***/ ((module) => {
 
-module.exports = require("buffer");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("buffer");
 
 /***/ }),
 
 /***/ 6982:
 /***/ ((module) => {
 
-module.exports = require("crypto");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("crypto");
 
 /***/ }),
 
 /***/ 4434:
 /***/ ((module) => {
 
-module.exports = require("events");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("events");
 
 /***/ }),
 
 /***/ 9896:
 /***/ ((module) => {
 
-module.exports = require("fs");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("fs");
 
 /***/ }),
 
 /***/ 8611:
 /***/ ((module) => {
 
-module.exports = require("http");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("http");
 
 /***/ }),
 
 /***/ 5692:
 /***/ ((module) => {
 
-module.exports = require("https");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("https");
 
 /***/ }),
 
 /***/ 9278:
 /***/ ((module) => {
 
-module.exports = require("net");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("net");
 
 /***/ }),
 
@@ -54819,21 +54819,21 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:zlib");
 /***/ 857:
 /***/ ((module) => {
 
-module.exports = require("os");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("os");
 
 /***/ }),
 
 /***/ 6928:
 /***/ ((module) => {
 
-module.exports = require("path");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("path");
 
 /***/ }),
 
 /***/ 2203:
 /***/ ((module) => {
 
-module.exports = require("stream");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("stream");
 
 /***/ }),
 
@@ -54847,28 +54847,28 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("string_decod
 /***/ 4756:
 /***/ ((module) => {
 
-module.exports = require("tls");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("tls");
 
 /***/ }),
 
 /***/ 2018:
 /***/ ((module) => {
 
-module.exports = require("tty");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("tty");
 
 /***/ }),
 
 /***/ 7016:
 /***/ ((module) => {
 
-module.exports = require("url");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("url");
 
 /***/ }),
 
 /***/ 9023:
 /***/ ((module) => {
 
-module.exports = require("util");
+module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("util");
 
 /***/ }),
 
@@ -65729,13 +65729,13 @@ function getEnv(key) {
 // EXTERNAL MODULE: ./node_modules/https-proxy-agent/dist/index.js
 var https_proxy_agent_dist = __nccwpck_require__(3669);
 ;// CONCATENATED MODULE: external "http2"
-const external_http2_namespaceObject = require("http2");
+const external_http2_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("http2");
 // EXTERNAL MODULE: external "util"
 var external_util_ = __nccwpck_require__(9023);
 // EXTERNAL MODULE: ./node_modules/follow-redirects/index.js
 var follow_redirects = __nccwpck_require__(1573);
 ;// CONCATENATED MODULE: external "zlib"
-const external_zlib_namespaceObject = require("zlib");
+const external_zlib_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("zlib");
 ;// CONCATENATED MODULE: ./node_modules/axios/lib/env/data.js
 const data_VERSION = "1.18.1";
 ;// CONCATENATED MODULE: ./node_modules/axios/lib/helpers/parseProtocol.js
@@ -70547,7 +70547,7 @@ axios.default = axios;
 var jszip_lib = __nccwpck_require__(3922);
 var jszip_lib_default = /*#__PURE__*/__nccwpck_require__.n(jszip_lib);
 ;// CONCATENATED MODULE: external "process"
-const external_process_namespaceObject = require("process");
+const external_process_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("process");
 var external_process_default = /*#__PURE__*/__nccwpck_require__.n(external_process_namespaceObject);
 ;// CONCATENATED MODULE: ./node_modules/fast-xml-parser/src/util.js
 
@@ -77886,12 +77886,18 @@ async function runFromWorkflow() {
         console.log(`No open PR associated found...`);
         return;
     }
-    await runPR(octo, await octo.rest.pulls
+    const pr = await octo.rest.pulls
         .get({
         ...github_context.repo,
         pull_number: linked
     })
-        .then(d => d.data), workflow_run.head_sha, workflow_run.id);
+        .then(d => d.data);
+    // The uploading workflow is controlled by the PR, so its own label check can't be trusted
+    if (!pr.labels.some(label => label.name == 'publish-pr')) {
+        console.log(`PR #${linked} is not labelled publish-pr, aborting`);
+        return;
+    }
+    await runPR(octo, pr, workflow_run.head_sha, workflow_run.id);
 }
 async function getLinkedPR(octo, repo, head) {
     const headLabel = repo.owner.login + ':' + head;
@@ -78231,14 +78237,10 @@ function getPackageName(prNumber, artifact) {
     return `pr${prNumber}.${artifact.group}.${artifact.name}`;
 }
 function isValidArtifactPath(name) {
-    if (!name ||
-        name.startsWith('/') ||
-        name.includes('\\') ||
-        name.includes('\0') ||
-        /^[A-Za-z]:/.test(name)) {
-        return false;
-    }
-    return !name.split('/').includes('..');
+    // Only allow characters that URL parsing leaves alone
+    return (/^[\w.+/-]+$/.test(name) &&
+        !name.startsWith('/') &&
+        !name.split('/').includes('..'));
 }
 async function attemptToFindMDK(mcMajor, mcMinor, config, mdg = true) {
     const fallback = async () => {
